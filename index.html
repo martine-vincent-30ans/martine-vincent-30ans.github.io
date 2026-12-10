@@ -144,6 +144,13 @@ a{color:var(--jaune)}
 .dos-etiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:#fff7d6;color:#b3261e;font-family:var(--feutre);font-size:15px;padding:8px 12px;border-radius:3px;white-space:nowrap}
 .ombre{width:230px;height:26px;margin:-34px auto 0;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);filter:blur(4px);pointer-events:none}
 .ruban{position:absolute;left:40px;right:40px;bottom:5px;height:3px;background:#3c2618;border-radius:2px}
+.depuis{margin:1.4rem auto .4rem;display:flex;flex-direction:column;align-items:center;gap:.45rem}
+.depuis .etiquette-osd{font-family:var(--osd-font);font-size:1.15rem;letter-spacing:.14em;color:var(--osd-doux);margin:0}
+.panneau{min-width:15.5rem;padding:.55rem 1rem .5rem;border-radius:8px;background:#0b130d;box-shadow:inset 0 0 0 2px #1d2a20,0 0 24px rgba(77,255,136,.12);
+  font-family:var(--osd-font);color:var(--vert);text-shadow:0 0 8px rgba(77,255,136,.7);line-height:1}
+.panneau .l1{font-size:1.9rem;letter-spacing:.06em;display:block}
+.panneau .l2{font-size:1.5rem;letter-spacing:.12em;display:block;margin-top:.2rem;opacity:.9}
+.joyeux{font-family:var(--feutre);font-size:1.5rem;color:var(--jaune);margin:0;animation:clignote 1.2s steps(1) infinite}
 .consigne{font-family:var(--osd-font);font-size:1.15rem;color:var(--osd-doux);margin:.4rem 0 1.4rem}
 
 .titre-noms{font-family:var(--feutre);font-weight:400;font-size:clamp(2.6rem,11vw,4.4rem);line-height:1.05;margin:0;color:#fff;text-shadow:var(--chroma);transform:rotate(-2deg)}
@@ -369,6 +376,12 @@ body.cinema .lignes{opacity:.18}
   <h1 class="titre-noms">Martine &amp; Vincent</h1>
   <!-- ✏️ Les années -->
   <p class="annees osd chroma">1996 ▶▶ 2026</p>
+  <!-- Compteur « mariés depuis » : la date et l'heure sont réglées tout en bas, dans le script (✏️ MARIAGE) -->
+  <div class="depuis" aria-live="off">
+    <p class="joyeux" id="joyeux" hidden>Joyeux anniversaire&nbsp;! ♥</p>
+    <p class="etiquette-osd" id="depuis-titre">MARIÉS DEPUIS LE 21.12.1996</p>
+    <div class="panneau"><span class="l1" id="depuis-jours">— ANS — J</span><span class="l2" id="depuis-heures">--:--:--</span></div>
+  </div>
   <!-- ✏️ Phrase sous les années -->
   <p class="devise">Trente ans d’amour, de voyages et de jours heureux</p>
 
@@ -470,6 +483,7 @@ body.cinema .lignes{opacity:.18}
 
     <div class="commandes">
       <button type="button" class="inserer" id="inserer">⏏ Insérer la cassette</button>
+      <button type="button" class="inserer" id="plein-ecran" hidden>⛶ Regarder en plein écran</button>
       <p class="lien-secours" id="lien-secours" hidden></p>
     </div>
   </section>
@@ -506,6 +520,9 @@ const VIDEO = {
   fichier: "",
   affiche: ""
 };
+
+/* ✏️ MARIAGE — date et heure du mariage (heure de Paris), pour le compteur « mariés depuis » */
+const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
 
 /* ───────── Ne rien modifier en dessous de cette ligne ───────── */
 (function () {
@@ -561,6 +578,26 @@ const VIDEO = {
   if (calme) { intro.remove(); }
   else { neige(intro.querySelector('canvas'), 700, function () { intro.classList.add('fini'); setTimeout(function () { intro.remove(); }, 700); }); }
 
+  /* --- compteur « mariés depuis » --- */
+  (function () {
+    var M = MARIAGE, jours = $('depuis-jours'), heures = $('depuis-heures'), joyeux = $('joyeux');
+    /* heure de Paris en hiver = UTC+1 (le mariage est en décembre) ; été = UTC+2 */
+    var ete = M.mois >= 4 && M.mois <= 10, decalage = ete ? 2 : 1;
+    function moment(annee) { return Date.UTC(annee, M.mois - 1, M.jour, M.heure - decalage, M.minute, 0); }
+    function deux(n) { return String(n).padStart(2, '0'); }
+    $('depuis-titre').textContent = 'MARIÉS DEPUIS LE ' + deux(M.jour) + '.' + deux(M.mois) + '.' + M.annee;
+    function maj() {
+      var now = Date.now(), y = new Date(now).getUTCFullYear(), ans = y - M.annee;
+      if (moment(y) > now) ans -= 1;
+      var reste = Math.max(0, now - moment(M.annee + ans)), s = Math.floor(reste / 1000);
+      var j = Math.floor(s / 86400); s -= j * 86400;
+      jours.textContent = ans + (ans > 1 ? ' ANS ' : ' AN ') + j + (j > 1 ? ' JOURS' : ' JOUR');
+      heures.textContent = deux(Math.floor(s / 3600)) + ':' + deux(Math.floor(s / 60) % 60) + ':' + deux(s % 60);
+      var d = new Date(now); joyeux.hidden = !(d.getMonth() + 1 === M.mois && d.getDate() === M.jour);
+    }
+    maj(); setInterval(maj, 1000);
+  })();
+
   /* --- compteur de bande --- */
   var compteur = $('compteur'), debut = Date.now();
   function hms(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
@@ -596,6 +633,22 @@ const VIDEO = {
   /* --- la télé et le magnétoscope --- */
   var meuble = $('meuble'), ensemble = $('ensemble'), ecran = $('ecran'), contenu = $('contenu'), afficheur = $('afficheur');
   var clapet = $('clapet'), vol = $('k7-vol'), bouton = $('inserer'), secours = $('lien-secours');
+  var pleinEcran = $('plein-ecran');
+  function cible() { return lecteur || contenu.querySelector('iframe'); }
+  function agrandir() {
+    var el = cible(); if (!el) return false;
+    try {
+      if (el.requestFullscreen) { var r = el.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen();   /* iPhone, vidéo MP4 */
+      else return false;
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function peutAgrandir() { var el = cible(); return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen)); }
+  pleinEcran.addEventListener('click', agrandir);
+
   var copie = k7.cloneNode(true); copie.removeAttribute('id'); copie.style.transform = 'none';
   Array.prototype.forEach.call(copie.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
   vol.appendChild(copie);
@@ -697,9 +750,12 @@ const VIDEO = {
       if (lecteur || yt) { ecran.classList.add('lecture'); lanceCompteur(); }
       etat = 'lecture';
       bouton.hidden = true;
+      if ((lecteur || yt) && peutAgrandir()) pleinEcran.hidden = false;
       if (lecteur) { secours.innerHTML = 'Si la vidéo ne démarre pas, <a href="' + attr(fichier) + '">ouvrez-la ici</a>.'; secours.hidden = false; }
       else if (yt) { secours.innerHTML = 'Si la vidéo ne s’affiche pas, <a href="https://youtu.be/' + yt + '">regardez-la directement sur YouTube</a>.'; secours.hidden = false; }
     });
+    /* plein écran automatique, si le téléphone l'accepte (sinon le bouton reste là) */
+    apres(4300, function () { if (lecteur || yt) agrandir(); });
     /* la lumière revient doucement : le reste de la page redevient lisible */
     apres(5600, function () { document.body.classList.remove('cinema', 'tv-on'); });
   });
