@@ -142,6 +142,8 @@ a{color:var(--jaune)}
 .vis{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#666,#222)}
 .stries{position:absolute;left:20px;right:20px;bottom:8px;height:12px;background:repeating-linear-gradient(90deg,#2a2a2f 0 3px,#151517 3px 7px);border-radius:2px}
 .dos-etiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:#fff7d6;color:#b3261e;font-family:var(--feutre);font-size:15px;padding:8px 12px;border-radius:3px;white-space:nowrap}
+.ombre{width:230px;height:26px;margin:-34px auto 0;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);filter:blur(4px);pointer-events:none}
+.ruban{position:absolute;left:40px;right:40px;bottom:5px;height:3px;background:#3c2618;border-radius:2px}
 .consigne{font-family:var(--osd-font);font-size:1.15rem;color:var(--osd-doux);margin:.4rem 0 1.4rem}
 
 .titre-noms{font-family:var(--feutre);font-weight:400;font-size:clamp(2.6rem,11vw,4.4rem);line-height:1.05;margin:0;color:#fff;text-shadow:var(--chroma);transform:rotate(-2deg)}
@@ -178,53 +180,122 @@ a{color:var(--jaune)}
   position:relative}
 .code-barres::after{content:"1996 2026";position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-family:var(--osd-font);font-size:13px;letter-spacing:.1em}
 
-/* ───── Le film : téléviseur et magnétoscope ───── */
+/* ───── Le film : téléviseur et magnétoscope en 3D ───── */
 .film{padding:5rem 0 1rem;text-align:center}
 .surtitre-petit{font-size:1.35rem;letter-spacing:.25em;margin:0;color:var(--osd-doux)}
 .film h2{font-family:var(--feutre);font-weight:400;font-size:clamp(2.6rem,10vw,3.6rem);line-height:1.05;margin:.3rem 0 .4rem;color:#fff;text-shadow:var(--chroma)}
-.film .sous-titre{font-style:italic;color:var(--osd-doux);margin:0 auto 2.2rem;max-width:24rem;text-wrap:balance}
-.meuble{position:relative;max-width:30rem;margin:0 auto;perspective:1000px}
-.tele{position:relative;background:linear-gradient(170deg,#4a4540,#24211e 55%,#1a1816);border-radius:26px;padding:18px 18px 54px;
-  box-shadow:0 40px 60px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.12)}
+.film .sous-titre{font-style:italic;color:var(--osd-doux);margin:0 auto 1.6rem;max-width:24rem;text-wrap:balance}
+
+.meuble{
+  --l:min(330px,calc(100vw - 64px));      /* largeur de la télé */
+  --ecran-l:calc(var(--l) - 36px);
+  --htv:calc(var(--ecran-l) * .75 + 72px); /* hauteur de la télé */
+  --ptv:130px;                             /* profondeur de la télé */
+  --lv:calc(var(--l) - 24px);              /* largeur du magnétoscope */
+  --pv:150px;                              /* profondeur du magnétoscope */
+  position:relative;z-index:41;width:var(--l);height:calc(var(--htv) + 104px);margin:0 auto;
+  perspective:1100px;perspective-origin:50% 30%}
+.ensemble{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 45%;
+  transition:transform 1.1s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.boite{position:absolute;transform-style:preserve-3d}
+.boite > .cote{position:absolute;left:0;top:0}
+
+/* télé */
+.tv3d{left:0;top:0;width:var(--l);height:var(--htv)}
+.tv3d .c-avant{width:var(--l);height:var(--htv);transform:translateZ(calc(var(--ptv) / 2))}
+.tv3d .c-dos{width:var(--l);height:var(--htv);transform:rotateY(180deg) translateZ(calc(var(--ptv) / 2));border-radius:26px;background:linear-gradient(#2a2622,#141210)}
+.tv3d .c-g,.tv3d .c-d{width:var(--ptv);height:var(--htv);left:calc((var(--l) - var(--ptv)) / 2);border-radius:20px;
+  background:linear-gradient(180deg,#3b3632,#1a1714);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.tv3d .c-g{transform:rotateY(-90deg) translateZ(calc(var(--l) / 2 - 2px))}
+.tv3d .c-d{transform:rotateY(90deg) translateZ(calc(var(--l) / 2 - 2px));
+  background:repeating-linear-gradient(180deg,#2c2825 0 6px,#1d1a17 6px 10px)}
+.tv3d .c-h{width:var(--l);height:var(--ptv);top:calc((var(--htv) - var(--ptv)) / 2);border-radius:20px;
+  transform:rotateX(90deg) translateZ(calc(var(--htv) / 2 - 2px));
+  background:linear-gradient(90deg,#4a4540,#2c2824);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.tele{position:relative;height:100%;box-sizing:border-box;background:linear-gradient(170deg,#4a4540,#24211e 55%,#1a1816);border-radius:26px;padding:18px 18px 54px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:box-shadow 1s}
 .ecran{position:relative;aspect-ratio:4/3;border-radius:22px/26px;overflow:hidden;background:#050607;
-  box-shadow:inset 0 0 40px 10px rgba(0,0,0,.9),0 0 0 3px #0c0c0c}
+  box-shadow:inset 0 0 40px 10px rgba(0,0,0,.9),0 0 0 3px #0c0c0c;transition:box-shadow 1s}
 .ecran .reflet{position:absolute;inset:0;pointer-events:none;z-index:6;
-  background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.14),transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.16),transparent 42%),radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.6) 100%)}
 .ecran .trame{position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px)}
-.ecran .contenu{position:absolute;inset:0;opacity:0;transition:opacity .4s ease .55s;z-index:1}
-.ecran.allume .contenu{opacity:1}
+.ecran .contenu{position:absolute;inset:0;opacity:0;z-index:1;transform-origin:50% 50%}
+.ecran.allume .contenu{opacity:1;transition:opacity .35s ease .5s}
+.ecran.eteint .contenu{opacity:1;animation:extinction .55s ease-in forwards}
+@keyframes extinction{0%{transform:none;filter:none}55%{transform:scale(1,.006);filter:brightness(4)}100%{transform:scale(0,.006);filter:brightness(6);opacity:0}}
 .ecran .contenu video,.ecran .contenu iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .ecran canvas.neige{position:absolute;inset:0;width:100%;height:100%;z-index:3;opacity:0;image-rendering:pixelated;pointer-events:none}
-.ecran .eclair{position:absolute;left:0;right:0;top:50%;height:100%;margin-top:-50%;background:#fff;z-index:4;opacity:0;pointer-events:none;transform:scale(.02,.004)}
+.ecran .eclair{position:absolute;left:0;right:0;top:50%;height:100%;margin-top:-50%;z-index:4;opacity:0;pointer-events:none;transform:scale(.02,.004);
+  background:radial-gradient(ellipse,#fff 0 40%,#bcd3ff 70%,transparent)}
 .ecran.allume .eclair{animation:allumage .9s ease-out forwards}
-@keyframes allumage{0%{opacity:1;transform:scale(.02,.004)}35%{opacity:1;transform:scale(1,.006)}65%{opacity:.85;transform:scale(1,1)}100%{opacity:0;transform:scale(1,1)}}
+@keyframes allumage{0%{opacity:1;transform:scale(.02,.004)}30%{opacity:1;transform:scale(1.1,.008)}62%{opacity:.9;transform:scale(1.05,1.05)}100%{opacity:0;transform:scale(1,1)}}
+.ecran .osd-ecran{position:absolute;left:14px;top:10px;z-index:4;font-family:var(--osd-font);font-size:1.6rem;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.6);opacity:0;pointer-events:none}
+.ecran.lecture .osd-ecran{animation:osd 3.4s steps(1) forwards}
+@keyframes osd{0%,88%{opacity:1}100%{opacity:0}}
+.ecran .commutation{position:absolute;left:0;right:0;bottom:0;height:3.5%;z-index:4;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,rgba(0,0,0,.4) 3px 7px,rgba(255,255,255,.25) 7px 12px);mix-blend-mode:screen}
+.ecran.lecture .commutation{opacity:.7;animation:commute .18s steps(3) infinite}
+@keyframes commute{0%{transform:translateX(0)}33%{transform:translateX(-6px)}66%{transform:translateX(4px)}}
+.ecran .roulis{position:absolute;left:0;right:0;height:18%;top:-20%;z-index:4;pointer-events:none;
+  background:linear-gradient(transparent,rgba(255,255,255,.25) 45%,rgba(255,255,255,.08) 55%,transparent)}
+.ecran.lecture .roulis{animation:roulis 1.6s ease-in .2s 1}
+@keyframes roulis{0%{top:-20%}100%{top:110%}}
 .ecran-bleu{position:absolute;inset:0;background:var(--bleu);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
 .ecran-bleu .av{position:absolute;top:12px;left:16px;font-size:1.5rem}
-.ecran-bleu .grand{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1;margin:0 0 .6rem}
-.ecran-bleu .petit{font-size:clamp(1.1rem,4.6vw,1.4rem);line-height:1.2;margin:0;color:#dfe6ff}
+.ecran-bleu .grand{font-size:clamp(1.8rem,7.5vw,2.5rem);line-height:1;margin:0 0 .6rem}
+.ecran-bleu .petit{font-size:clamp(1.05rem,4.4vw,1.35rem);line-height:1.2;margin:0;color:#dfe6ff}
 .ecran-bleu .bas{position:absolute;bottom:12px;right:16px;font-size:1.3rem;animation:clignote 1.4s steps(1) infinite}
 .bas-tele{position:absolute;left:24px;right:24px;bottom:14px;height:28px;display:flex;align-items:center;justify-content:space-between}
 .bas-tele .marque{font-family:var(--osd-font);font-size:1.05rem;letter-spacing:.3em;color:#9a948c}
 .boutons-tele{display:flex;gap:10px;align-items:center}
 .bouton-rond{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a847c,#2b2825);box-shadow:0 2px 3px rgba(0,0,0,.6)}
-.voyant{width:8px;height:8px;border-radius:50%;background:#3a1210}
-.allume-tout .voyant{background:var(--rec);box-shadow:0 0 8px var(--rec)}
-.magneto{position:relative;margin:14px 10px 0;height:70px;border-radius:8px;background:linear-gradient(180deg,#3b3b40,#1d1d20 60%,#151517);
-  box-shadow:0 20px 30px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;gap:14px;padding:0 16px}
-.fente{flex:1;height:20px;border-radius:3px;background:#050505;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);position:relative}
-.fente::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:6px;border-radius:2px;background:linear-gradient(#2b2b30,#1a1a1d)}
-.afficheur{min-width:84px;height:34px;border-radius:4px;background:#0b130d;display:grid;place-items:center;font-family:var(--osd-font);font-size:1.6rem;color:var(--vert);text-shadow:0 0 8px rgba(77,255,136,.7)}
+.voyant{width:8px;height:8px;border-radius:50%;background:#3a1210;transition:background .3s,box-shadow .3s}
+.sous-tension .voyant{background:var(--rec);box-shadow:0 0 8px var(--rec)}
+.sous-tension .tele{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 90px 10px rgba(90,140,255,.28)}
+
+/* magnétoscope */
+.vcr3d{left:12px;top:calc(var(--htv) + 16px);width:var(--lv);height:70px}
+.vcr3d .c-avant{width:var(--lv);height:70px;transform:translateZ(calc(var(--pv) / 2))}
+.vcr3d .c-h{width:var(--lv);height:var(--pv);top:calc(35px - var(--pv) / 2);transform:rotateX(90deg) translateZ(35px);border-radius:6px;
+  background:repeating-linear-gradient(90deg,#2b2b30 0 3px,#202024 3px 9px)}
+.vcr3d .c-g,.vcr3d .c-d{width:var(--pv);height:70px;left:calc((var(--lv) - var(--pv)) / 2);background:#18181b;border-radius:4px}
+.vcr3d .c-g{transform:rotateY(-90deg) translateZ(calc(var(--lv) / 2))}
+.vcr3d .c-d{transform:rotateY(90deg) translateZ(calc(var(--lv) / 2))}
+.vcr3d .c-dos{width:var(--lv);height:70px;transform:rotateY(180deg) translateZ(calc(var(--pv) / 2));background:#121214}
+.magneto{position:relative;height:100%;box-sizing:border-box;border-radius:8px;background:linear-gradient(180deg,#3b3b40,#1d1d20 60%,#151517);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;gap:12px;padding:0 14px}
+.fente{flex:1;height:22px;border-radius:3px;background:#020202;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);position:relative;perspective:200px}
+.clapet{position:absolute;left:3px;right:3px;top:2px;bottom:2px;border-radius:2px;background:linear-gradient(#34343a,#1c1c20);transform-origin:50% 0;transition:transform .35s ease}
+.clapet.ouvert{transform:rotateX(-82deg)}
+.afficheur{min-width:96px;height:34px;padding:0 6px;border-radius:4px;background:#0b130d;display:grid;place-items:center;font-family:var(--osd-font);font-size:1.6rem;color:var(--vert);text-shadow:0 0 8px rgba(77,255,136,.7);white-space:nowrap}
 .afficheur.clignote{animation:clignote 1s steps(1) infinite}
-.mini-k7{--w:280px;--h:172px;--p:30px;position:absolute;left:50%;bottom:30px;width:280px;height:172px;margin-left:-140px;transform-origin:50% 100%;opacity:0;pointer-events:none;z-index:4}
-.mini-k7 .f-avant{transform:none;position:relative}
-.meuble.insertion .mini-k7{animation:insere 1.5s cubic-bezier(.45,.05,.3,1) forwards}
-@keyframes insere{
-  0%{opacity:0;transform:translateY(-70px) scale(.62) rotateX(0)}
-  20%{opacity:1;transform:translateY(-40px) scale(.62) rotateX(0)}
-  55%{opacity:1;transform:translateY(-6px) scale(.62) rotateX(72deg)}
-  100%{opacity:0;transform:translateY(28px) scale(.6) rotateX(84deg) translateZ(-90px)}}
-.inserer{margin:1.8rem auto 0;display:inline-flex;align-items:center;gap:.6rem;min-height:56px;padding:.7rem 1.4rem;border-radius:10px;border:2px solid var(--osd);
-  background:transparent;color:var(--osd);font-family:var(--osd-font);font-size:1.6rem;letter-spacing:.08em;cursor:pointer;text-shadow:var(--chroma);transition:background .2s,color .2s}
+
+/* la cassette qui vole jusqu'au magnétoscope */
+.k7-vol{position:absolute;left:calc(var(--l) / 2 - 140px);top:calc(var(--htv) + 51px - 86px);width:280px;height:172px;
+  transform-style:preserve-3d;opacity:0;pointer-events:none}
+.k7-vol .k7{transform:none}
+.k7-vol.entre{animation:k7entre 1.9s cubic-bezier(.45,.05,.25,1) forwards}
+.k7-vol.sort{animation:k7entre 1.4s cubic-bezier(.45,.05,.25,1) reverse forwards}
+@keyframes k7entre{
+  0%  {opacity:0;transform:translate3d(0,-360px,340px) rotateX(-18deg) rotateY(-150deg) scale(.55)}
+  12% {opacity:1}
+  42% {opacity:1;transform:translate3d(0,-90px,250px) rotateX(0deg) rotateY(0deg) scale(.55)}
+  64% {opacity:1;transform:translate3d(0,0,190px) rotateX(90deg) rotateY(0deg) scale(.55)}
+  92% {opacity:1;transform:translate3d(0,0,10px) rotateX(90deg) rotateY(0deg) scale(.55)}
+  100%{opacity:0;transform:translate3d(0,0,-40px) rotateX(90deg) rotateY(0deg) scale(.55)}}
+
+.ombre-meuble{position:absolute;left:4%;right:4%;bottom:-6px;height:30px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);filter:blur(6px);transform:translateZ(-80px)}
+
+/* mode cinéma : la pièce s'éteint */
+#cinema{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse at 50% 42%,rgba(40,70,160,.22),rgba(0,0,0,.94) 62%)}
+body.cinema #cinema{opacity:1}
+body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
+@keyframes lueur-tv{0%,100%{filter:brightness(1)}40%{filter:brightness(1.25)}55%{filter:brightness(.92)}}
+body.cinema .lignes{opacity:.18}
+.commandes{position:relative;z-index:41;display:flex;flex-direction:column;align-items:center}
+.inserer{margin:1.6rem auto 0;display:inline-flex;align-items:center;gap:.6rem;min-height:56px;padding:.7rem 1.4rem;border-radius:10px;border:2px solid var(--osd);
+  background:rgba(14,14,18,.6);color:var(--osd);font-family:var(--osd-font);font-size:1.6rem;letter-spacing:.08em;cursor:pointer;text-shadow:var(--chroma);transition:background .2s,color .2s}
 @media (hover:hover){.inserer:not([disabled]):hover{background:var(--osd);color:var(--nuit);text-shadow:none}}
 .inserer[disabled]{opacity:.4;cursor:default}
 .lien-secours{font-style:italic;color:var(--osd-doux);margin:1.2rem 0 0;font-size:1rem}
@@ -241,7 +312,8 @@ a{color:var(--jaune)}
 @keyframes defile{to{background-position:0 -60px}}
 
 @media (prefers-reduced-motion:reduce){
-  .piste,.bobine,.avance,.pt-rec,.afficheur.clignote,.ecran-bleu .bas{animation:none!important}
+  .piste,.bobine,.avance,.pt-rec,.afficheur.clignote,.ecran-bleu .bas,.k7-vol,.ecran .eclair,.ecran .roulis,.ecran .commutation,#cinema{animation:none!important}
+  .ensemble{transition:none}
   .js .apparait{opacity:1;transform:none;transition:none}
 }
 @media (max-width:380px){
@@ -257,6 +329,7 @@ a{color:var(--jaune)}
 <div class="piste" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><canvas width="160" height="120"></canvas><p>▶ PLAY</p></div>
 <div id="rew" aria-hidden="true"><p>◀◀ REW</p></div>
+<div id="cinema" aria-hidden="true"></div>
 
 <!-- ═══════════════ EN-TÊTE : le viseur du caméscope ═══════════════ -->
 <header class="viseur">
@@ -277,7 +350,7 @@ a{color:var(--jaune)}
           <span class="sous">Noces de perle · 1996 → 2026</span>
           <span class="sp">SP</span>
         </div>
-        <div class="fenetre"><span class="bande g"></span><span class="bande d"></span><span class="bobine g"></span><span class="bobine d"></span></div>
+        <div class="fenetre"><span class="bande g"></span><span class="bande d"></span><span class="ruban"></span><span class="bobine g"></span><span class="bobine d"></span></div>
         <span class="vis" style="left:8px;top:8px"></span><span class="vis" style="right:8px;top:8px"></span>
         <span class="vis" style="left:8px;bottom:8px"></span><span class="vis" style="right:8px;bottom:8px"></span>
         <span class="stries"></span>
@@ -289,6 +362,7 @@ a{color:var(--jaune)}
       <div class="face f-b"></div>
     </div>
   </div>
+  <div class="ombre" id="ombre" aria-hidden="true"></div>
   <p class="consigne">↻ faites tourner la cassette du doigt</p>
 
   <!-- ✏️ Les prénoms -->
@@ -349,28 +423,56 @@ a{color:var(--jaune)}
     <p class="sous-titre">Il y a trente ans, sur la route, déjà tous les deux.</p>
 
     <div class="meuble apparait" id="meuble">
-      <div class="tele">
-        <div class="ecran" id="ecran">
-          <div class="contenu" id="contenu"></div>
-          <canvas class="neige" id="neige" width="160" height="120"></canvas>
-          <div class="eclair"></div>
-          <div class="trame"></div>
-          <div class="reflet"></div>
+      <div class="ensemble" id="ensemble">
+        <div class="ombre-meuble" aria-hidden="true"></div>
+
+        <div class="boite tv3d">
+          <div class="cote c-dos" aria-hidden="true"></div>
+          <div class="cote c-g" aria-hidden="true"></div>
+          <div class="cote c-d" aria-hidden="true"></div>
+          <div class="cote c-h" aria-hidden="true"></div>
+          <div class="cote c-avant">
+            <div class="tele">
+              <div class="ecran" id="ecran">
+                <div class="contenu" id="contenu"></div>
+                <canvas class="neige" id="neige" width="160" height="120"></canvas>
+                <div class="eclair"></div>
+                <div class="roulis"></div>
+                <div class="commutation"></div>
+                <div class="osd-ecran">▶ PLAY</div>
+                <div class="trame"></div>
+                <div class="reflet"></div>
+              </div>
+              <div class="bas-tele">
+                <span class="marque">TÉLÉ-SOUVENIR</span>
+                <span class="boutons-tele"><span class="voyant"></span><span class="bouton-rond"></span><span class="bouton-rond"></span></span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="bas-tele">
-          <span class="marque">TÉLÉ-SOUVENIR</span>
-          <span class="boutons-tele"><span class="voyant"></span><span class="bouton-rond"></span><span class="bouton-rond"></span></span>
+
+        <div class="boite vcr3d">
+          <div class="cote c-dos" aria-hidden="true"></div>
+          <div class="cote c-g" aria-hidden="true"></div>
+          <div class="cote c-d" aria-hidden="true"></div>
+          <div class="cote c-h" aria-hidden="true"></div>
+          <div class="cote c-avant">
+            <div class="magneto">
+              <div class="fente"><div class="clapet" id="clapet"></div></div>
+              <div class="afficheur clignote" id="afficheur">12:00</div>
+            </div>
+          </div>
         </div>
+
+        <div class="k7-vol" id="k7-vol" aria-hidden="true"></div>
       </div>
-      <div class="magneto">
-        <div class="fente"></div>
-        <div class="afficheur clignote" id="afficheur">12:00</div>
-      </div>
-      <div class="mini-k7" id="mini-k7" aria-hidden="true"></div>
     </div>
 
-    <button type="button" class="inserer" id="inserer">⏏ Insérer la cassette</button>
-    <p class="lien-secours" id="lien-secours" hidden></p>
+    <div class="commandes">
+      <button type="button" class="inserer" id="inserer">⏏ Insérer la cassette</button>
+      <button type="button" class="inserer" id="ejecter" hidden>⏏ Éjecter</button>
+      <p class="lien-secours" id="lien-secours" hidden></p>
+    </div>
   </section>
 
   <!-- ═══════════════ FIN ═══════════════ -->
@@ -411,6 +513,39 @@ const VIDEO = {
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(id) { return document.getElementById(id); }
   function attr(t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function apres(ms, f) { return setTimeout(f, calme ? 0 : ms); }
+
+  /* --- petits bruitages, fabriqués à la volée (aucun fichier son) --- */
+  var ac = null;
+  function audio() {
+    try {
+      if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function souffle(duree, freq, volume, type, depart) {
+    var a = audio(); if (!a) return;
+    var t = a.currentTime + (depart || 0), n = Math.floor(a.sampleRate * duree), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = b; f.type = type || 'lowpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(0.0008, t + duree);
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+  }
+  function ton(freq, duree, volume, depart, type) {
+    var a = audio(); if (!a) return;
+    var t = a.currentTime + (depart || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * .5), t + duree);
+    g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(0.0008, t + duree);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + duree + .05);
+  }
+  var sons = {
+    clac: function (d) { souffle(.09, 900, .35, 'lowpass', d); ton(110, .14, .35, d); },
+    moteur: function (d) { souffle(1.1, 260, .07, 'lowpass', d); ton(70, 1.1, .05, d, 'sawtooth'); },
+    allumage: function (d) { ton(55, .45, .5, d); souffle(.5, 2500, .12, 'highpass', (d || 0) + .25); },
+    extinction: function (d) { ton(160, .25, .25, d); souffle(.18, 1800, .08, 'highpass', d); }
+  };
 
   /* --- neige télé --- */
   function neige(canvas, duree, fin) {
@@ -425,22 +560,31 @@ const VIDEO = {
   /* --- écran d'ouverture --- */
   var intro = $('intro');
   if (calme) { intro.remove(); }
-  else {
-    neige(intro.querySelector('canvas'), 700, function () { intro.classList.add('fini'); setTimeout(function () { intro.remove(); }, 700); });
-  }
+  else { neige(intro.querySelector('canvas'), 700, function () { intro.classList.add('fini'); setTimeout(function () { intro.remove(); }, 700); }); }
 
   /* --- compteur de bande --- */
   var compteur = $('compteur'), debut = Date.now();
-  setInterval(function () {
-    var s = Math.floor((Date.now() - debut) / 1000), m = Math.floor(s / 60) % 60, hh = Math.floor(s / 3600);
-    compteur.textContent = hh + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  }, 1000);
+  function hms(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  setInterval(function () { compteur.textContent = hms((Date.now() - debut) / 1000); }, 1000);
 
-  /* --- la cassette 3D : rotation automatique, glisser du doigt, défilement --- */
-  var k7 = $('k7'), scene = $('scene');
-  var rotY = -28, elan = 0, tient = false, dernierX = 0, visible = true, precedent = performance.now();
+  /* --- éclairage des faces d'une cassette selon son orientation --- */
+  var LUMIERE = [-0.35, -0.75, 0.56];
+  var NORMALES = [[0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0]];
+  function eclaire(faces, rx, ry) {
+    var a = rx * Math.PI / 180, b = ry * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    for (var i = 0; i < faces.length; i++) {
+      var n = NORMALES[i], x = n[0] * cb + n[2] * sb, z0 = -n[0] * sb + n[2] * cb, y = n[1] * ca - z0 * sa, z = n[1] * sa + z0 * ca;
+      var l = Math.max(0, x * LUMIERE[0] + y * LUMIERE[1] + z * LUMIERE[2]);
+      faces[i].style.filter = 'brightness(' + (0.42 + 0.78 * l).toFixed(2) + ')';
+    }
+  }
+
+  /* --- la cassette 3D de l'en-tête : rotation, glisser du doigt, défilement --- */
+  var k7 = $('k7'), scene = $('scene'), ombre = $('ombre');
+  var facesK7 = ['.f-avant', '.f-arriere', '.f-g', '.f-d', '.f-h', '.f-b'].map(function (s) { return k7.querySelector(s); });
+  var rotY = -28, elan = calme ? 0 : 560, tient = false, dernierX = 0, visible = true, precedent = performance.now();
   var vitesse = calme ? 0 : 14;
-  scene.addEventListener('pointerdown', function (e) { tient = true; dernierX = e.clientX; elan = 0; scene.setPointerCapture && scene.setPointerCapture(e.pointerId); });
+  scene.addEventListener('pointerdown', function (e) { tient = true; dernierX = e.clientX; elan = 0; if (scene.setPointerCapture) scene.setPointerCapture(e.pointerId); });
   scene.addEventListener('pointermove', function (e) {
     if (!tient) return;
     var dx = e.clientX - dernierX; dernierX = e.clientX;
@@ -449,23 +593,38 @@ const VIDEO = {
   function lache() { tient = false; }
   scene.addEventListener('pointerup', lache); scene.addEventListener('pointercancel', lache);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(scene);
+
+  /* --- la télé et le magnétoscope --- */
+  var meuble = $('meuble'), ensemble = $('ensemble'), ecran = $('ecran'), contenu = $('contenu'), afficheur = $('afficheur');
+  var clapet = $('clapet'), vol = $('k7-vol'), bouton = $('inserer'), ejecter = $('ejecter'), secours = $('lien-secours');
+  var copie = k7.cloneNode(true); copie.removeAttribute('id'); copie.style.transform = 'none';
+  Array.prototype.forEach.call(copie.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+  vol.appendChild(copie);
+  var facesVol = ['.f-avant', '.f-arriere', '.f-g', '.f-d', '.f-h', '.f-b'].map(function (s) { return copie.querySelector(s); });
+  eclaire(facesVol, 35, 0);
+  var etat = 'pret', meubleVisible = false, debutLecture = 0, minuteur = null;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { meubleVisible = e[0].isIntersecting; }).observe(meuble);
+
+  /* boucle d'animation commune */
   function anime(t) {
     var dt = Math.min(0.05, (t - precedent) / 1000); precedent = t;
     if (visible) {
-      if (!tient) { rotY += (vitesse + elan) * dt; elan *= Math.pow(0.05, dt); }
+      if (!tient) { rotY += (vitesse + elan) * dt; elan *= Math.pow(0.06, dt); }
       var defile = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-      var rx = -14 + defile * 38;
-      var flotte = calme ? 0 : Math.sin(t / 700) * 6;
+      var rx = -14 + defile * 38, flotte = calme ? 0 : Math.sin(t / 700) * 7;
       k7.style.transform = 'translateY(' + flotte.toFixed(1) + 'px) rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + rotY.toFixed(1) + 'deg)';
+      eclaire(facesK7, rx, rotY);
+      if (ombre) { var e = 1 - (flotte + 7) / 28; ombre.style.transform = 'scale(' + e.toFixed(3) + ')'; ombre.style.opacity = (0.35 + e * 0.4).toFixed(2); }
+    }
+    if (meubleVisible && etat === 'pret' && !calme) {
+      var r = meuble.getBoundingClientRect(), p = (r.top + r.height / 2) / window.innerHeight; /* 1 = en bas, 0 = en haut */
+      var ay = -26 + (1 - Math.min(1, Math.max(0, p))) * 20, ax = -12 + (1 - Math.min(1, Math.max(0, p))) * 6;
+      ensemble.style.transform = 'rotateX(' + ax.toFixed(1) + 'deg) rotateY(' + ay.toFixed(1) + 'deg)';
     }
     requestAnimationFrame(anime);
   }
   requestAnimationFrame(anime);
-
-  /* --- télé et magnétoscope --- */
-  var meuble = $('meuble'), ecran = $('ecran'), contenu = $('contenu'), afficheur = $('afficheur');
-  var bouton = $('inserer'), secours = $('lien-secours');
-  $('mini-k7').appendChild($('face-avant').cloneNode(true)).removeAttribute('id');
+  if (calme) ensemble.style.transform = 'rotateX(-8deg) rotateY(-14deg)';
 
   function idYouTube(texte) {
     texte = (texte || '').trim();
@@ -482,27 +641,85 @@ const VIDEO = {
     lecteur.src = fichier;
   }
 
+  function lanceCompteur() {
+    debutLecture = Date.now();
+    minuteur = setInterval(function () {
+      var s = lecteur ? lecteur.currentTime : (Date.now() - debutLecture) / 1000;
+      afficheur.textContent = hms(s);
+    }, 500);
+  }
+
   bouton.addEventListener('click', function () {
-    bouton.disabled = true;
-    var d = calme ? 0 : 1;
-    /* le média est préparé tout de suite, pendant le geste de l'utilisateur */
-    if (lecteur) { contenu.appendChild(lecteur); var p = lecteur.play(); if (p && p.catch) p.catch(function () {}); }
-    else if (yt) {
-      contenu.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Le film du voyage" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-    } else {
-      contenu.innerHTML = '<div class="ecran-bleu osd"><span class="av">AV-1</span><p class="grand">AUCUN SIGNAL</p><p class="petit">Le film est en cours de montage.<br>Revenez très vite&nbsp;!</p><span class="bas">▶ PLAY</span></div>';
-    }
-    meuble.classList.add('insertion');
-    afficheur.classList.remove('clignote'); afficheur.textContent = 'LOAD';
-    setTimeout(function () {
+    if (etat !== 'pret') return;
+    etat = 'insertion'; bouton.disabled = true;
+    audio();
+    /* déverrouille la vidéo pendant le geste (iPhone), sans la laisser jouer */
+    if (lecteur) { contenu.appendChild(lecteur); var p = lecteur.play(); if (p && p.then) p.then(function () { lecteur.pause(); lecteur.currentTime = 0; }).catch(function () {}); else lecteur.pause(); }
+
+    /* 1. la pièce s'éteint, la caméra se recentre sur le meuble */
+    document.body.classList.add('cinema');
+    meuble.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' });
+    ensemble.style.transform = 'rotateX(-10deg) rotateY(-18deg)';
+
+    /* 2. la cassette arrive et entre dans la fente */
+    apres(350, function () {
+      vol.classList.remove('sort'); void vol.offsetWidth; vol.classList.add('entre');
+      afficheur.classList.remove('clignote'); afficheur.textContent = '- - -';
+    });
+    apres(1350, function () { clapet.classList.add('ouvert'); });
+    apres(2050, function () { sons.clac(); afficheur.textContent = 'LOAD'; });
+    apres(2250, function () { clapet.classList.remove('ouvert'); sons.moteur(); });
+
+    /* 3. zoom sur la télé, qui s'allume */
+    apres(2700, function () {
+      ensemble.style.transform = 'translateY(4%) rotateX(0deg) rotateY(0deg) scale(1.06)';
+    });
+    apres(3500, function () {
+      sons.allumage();
       afficheur.textContent = '▶ PLAY';
-      meuble.classList.add('allume-tout');
-      ecran.classList.add('allume');
-      if (!calme) { var n = $('neige'); n.style.opacity = '.9'; neige(n, 450, function () { n.style.transition = 'opacity .3s'; n.style.opacity = '0'; }); }
-      bouton.hidden = true;
+      meuble.classList.add('sous-tension'); document.body.classList.add('tv-on');
+      ecran.classList.remove('eteint'); ecran.classList.add('allume');
+      if (lecteur) { var q = lecteur.play(); if (q && q.catch) q.catch(function () {}); }
+      else if (yt) {
+        contenu.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Le film du voyage" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      } else {
+        contenu.innerHTML = '<div class="ecran-bleu osd"><span class="av">AV-1</span><p class="grand">AUCUN SIGNAL</p><p class="petit">Le film est en cours de montage.<br>Revenez très vite&nbsp;!</p><span class="bas">▶ PLAY</span></div>';
+      }
+      if (!calme) { var n = $('neige'); n.style.transition = ''; n.style.opacity = '.9'; neige(n, 480, function () { n.style.transition = 'opacity .3s'; n.style.opacity = '0'; }); }
+    });
+    apres(4000, function () {
+      if (lecteur || yt) { ecran.classList.add('lecture'); lanceCompteur(); }
+      etat = 'lecture';
+      bouton.hidden = true; ejecter.hidden = false;
       if (lecteur) { secours.innerHTML = 'Si la vidéo ne démarre pas, <a href="' + attr(fichier) + '">ouvrez-la ici</a>.'; secours.hidden = false; }
       else if (yt) { secours.innerHTML = 'Si la vidéo ne s’affiche pas, <a href="https://youtu.be/' + yt + '">regardez-la directement sur YouTube</a>.'; secours.hidden = false; }
-    }, 1500 * d);
+    });
+  });
+
+  ejecter.addEventListener('click', function () {
+    if (etat !== 'lecture') return;
+    etat = 'ejection'; ejecter.disabled = true;
+    if (minuteur) clearInterval(minuteur);
+    if (lecteur) lecteur.pause();
+    sons.extinction();
+    ecran.classList.remove('lecture'); ecran.classList.add('eteint');
+    meuble.classList.remove('sous-tension'); document.body.classList.remove('tv-on');
+    afficheur.textContent = 'EJECT';
+    apres(600, function () {
+      ecran.classList.remove('allume', 'eteint');
+      if (!lecteur) contenu.innerHTML = '';
+      ensemble.style.transform = 'rotateX(-10deg) rotateY(-18deg)';
+      sons.moteur(); clapet.classList.add('ouvert');
+      vol.classList.remove('entre'); void vol.offsetWidth; vol.classList.add('sort');
+    });
+    apres(1000, function () { clapet.classList.remove('ouvert'); });
+    apres(2000, function () {
+      document.body.classList.remove('cinema');
+      afficheur.textContent = '12:00'; afficheur.classList.add('clignote');
+      secours.hidden = true; ejecter.hidden = true; ejecter.disabled = false;
+      bouton.hidden = false; bouton.disabled = false; bouton.textContent = '⏏ Insérer la cassette';
+      etat = 'pret';
+    });
   });
 
   /* --- rembobiner --- */
