@@ -108,7 +108,7 @@ a{color:var(--or)}
 /* ───── Les cassettes 3D (deux habillages, un seul mouvement) ───── */
 .scene{width:300px;height:250px;perspective:900px;display:grid;place-items:center;pointer-events:none}
 .echelle{transform-style:preserve-3d}
-.k7{--w:280px;--h:172px;--p:30px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg)}
+.k7{--w:280px;--h:172px;--p:36px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg)}
 .face{position:absolute;left:0;top:0;border-radius:4px}
 .f-avant{width:var(--w);height:var(--h);transform:translateZ(calc(var(--p) / 2));backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .f-arriere{width:var(--w);height:var(--h);transform:rotateY(180deg) translateZ(calc(var(--p) / 2));backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -126,7 +126,7 @@ a{color:var(--or)}
 /* habillage 1996 */
 .k96 .face{background:linear-gradient(160deg,#26262b,#121214 60%,#1c1c20)}
 .k96 .f-arriere{background:repeating-linear-gradient(90deg,#17171a 0 6px,#1d1d21 6px 12px)}
-.k96 .f-g,.k96 .f-d{background:#141416}.k96 .f-h{background:#1a1a1d}.k96 .f-b{background:#111113}
+.k96 .f-g,.k96 .f-d{background:#141416}.k96 .f-h{background:#1a1a1d}.k96 .f-b{background:#111113;display:grid;place-items:center}
 .k96 .tranche{width:86%;height:62%;background:var(--creme);border-radius:2px;font-family:var(--feutre);color:#221c17;font-size:13px;line-height:1;display:grid;place-items:center;white-space:nowrap}
 .k96 .etiquette{position:absolute;left:14px;right:14px;top:12px;height:74px;background:var(--creme);border-radius:3px;overflow:hidden;color:#221c17;text-align:left;padding:17px 12px 0}
 .k96 .etiquette::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;background:linear-gradient(to bottom,var(--magenta) 0 33%,var(--orange) 33% 66%,var(--jaune) 66%)}
@@ -255,14 +255,17 @@ a{color:var(--or)}
 .afficheur.clignote{animation:clignote 1s steps(1) infinite}
 .k7-vol{position:absolute;left:0;top:0;width:280px;height:172px;transform-style:preserve-3d;opacity:0;pointer-events:none}
 .k7-vol .k7{transform:none}
-.k7-vol.entre{animation:k7entre 1.9s cubic-bezier(.45,.05,.25,1) forwards}
+.k7-vol.entre{animation:k7entre 2.6s linear forwards}
 @keyframes k7entre{
-  0%  {opacity:0;transform:translate3d(0,-360px,340px) rotateX(-18deg) rotateY(-150deg) scale(.55)}
-  12% {opacity:1}
-  42% {opacity:1;transform:translate3d(0,-90px,250px) rotateX(0deg) rotateY(0deg) scale(.55)}
-  64% {opacity:1;transform:translate3d(0,0,200px) rotateX(-90deg) rotateY(0deg) scale(.55)}
-  93% {opacity:1;transform:translate3d(0,0,20px) rotateX(-90deg) rotateY(0deg) scale(.55)}
-  100%{opacity:0;transform:translate3d(0,0,-40px) rotateX(-90deg) rotateY(0deg) scale(.55)}}
+  0%  {opacity:0;transform:translate3d(0,-380px,360px) rotateX(-20deg) rotateY(-160deg) scale(.55);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  10% {opacity:1}
+  34% {opacity:1;transform:translate3d(0,-130px,270px) rotateX(0deg) rotateY(0deg) scale(.55);animation-timing-function:cubic-bezier(.45,0,.3,1)}
+  55% {transform:translate3d(0,-6px,205px) rotateX(90deg) rotateY(0deg) scale(.55);animation-timing-function:ease-out}
+  62% {transform:translate3d(0,0,178px) rotateX(90deg) rotateY(0deg) scale(.55);animation-timing-function:cubic-bezier(.3,0,.5,1)}
+  78% {transform:translate3d(0,0,112px) rotateX(90deg) rotateY(0deg) scale(.55)}
+  85% {opacity:1;transform:translate3d(0,0,106px) rotateX(90deg) rotateY(0deg) scale(.55);animation-timing-function:cubic-bezier(.6,0,.9,.6)}
+  97% {opacity:1;transform:translate3d(0,0,-24px) rotateX(90deg) rotateY(0deg) scale(.55)}
+  100%{opacity:0;transform:translate3d(0,0,-60px) rotateX(90deg) rotateY(0deg) scale(.55)}}
 .ombre-meuble{position:absolute;left:4%;right:4%;bottom:-6px;height:30px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);filter:blur(6px);transform:translateZ(-80px)}
 #cinema{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at 50% 42%,rgba(40,70,160,.2),rgba(0,0,0,.94) 62%)}
 body.cinema #cinema{opacity:1}
@@ -367,7 +370,7 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
         <div class="face f-g"></div>
         <div class="face f-d"></div>
         <div class="face f-h"><span class="tranche">Noces de perle — 1996 / 2026</span></div>
-        <div class="face f-b"></div>
+        <div class="face f-b"><span class="tranche">Martine ♥ Vincent — 1996</span></div>
       </div></div>
     </div>
     <div class="ombre" data-ombre></div>
@@ -665,7 +668,8 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
   var meuble = $('meuble'), ensemble = $('ensemble'), ecran = $('ecran'), contenu = $('contenu'), afficheur = $('afficheur');
   var clapet = $('clapet'), vol = $('k7-vol'), bouton = $('inserer'), secours = $('lien-secours'), pleinEcran = $('plein-ecran');
   var copie = k96.cloneNode(true); copie.removeAttribute('id'); copie.style.transform = 'none';
-  vol.appendChild(copie); eclaire(faces(copie), 35, 0);
+  vol.appendChild(copie);
+  (function () { var fc = faces(copie), b = [1.12, .55, .6, .7, .75, .82]; fc.forEach(function (f, i) { f.style.filter = 'brightness(' + b[i] + ')'; }); })();
   var etat = 'pret', meubleVisible = false, minuteur = null, debutLecture = 0, sourisX = 0, sourisY = 0;
   window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; sourisX = e.clientX / window.innerWidth - 0.5; sourisY = e.clientY / window.innerHeight - 0.5; });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { meubleVisible = e[0].isIntersecting; }).observe(meuble);
@@ -733,21 +737,21 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
     var fx = vcr.offsetLeft + fente.offsetLeft + fente.offsetWidth / 2, fy = vcr.offsetTop + fente.offsetTop + fente.offsetHeight / 2;
     vol.style.left = (fx - 140) + 'px'; vol.style.top = (fy - 86) + 'px';
     copie.style.transform = 'scale(' + Math.min(1.7, fente.offsetWidth * 0.95 / (280 * 0.55)).toFixed(3) + ')';
-    meuble.style.perspectiveOrigin = fx + 'px ' + (fy - 15) + 'px';
+    meuble.style.perspectiveOrigin = fx + 'px ' + (fy - 150) + 'px';
 
     document.body.classList.add('cinema');
     meuble.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' });
-    ensemble.style.transform = 'rotateX(-14deg) rotateY(-6deg)';
+    ensemble.style.transform = 'rotateX(-30deg) rotateY(-6deg)';
 
     apres(350, function () { vol.classList.add('entre'); afficheur.classList.remove('clignote'); afficheur.textContent = '- - -'; });
-    apres(1350, function () { clapet.classList.add('ouvert'); });
-    apres(2050, function () { sons.clac(); afficheur.textContent = 'LOAD'; });
-    apres(2250, function () { clapet.classList.remove('ouvert'); sons.moteur(); });
-    apres(2700, function () {
+    apres(1850, function () { clapet.classList.add('ouvert'); });
+    apres(2560, function () { sons.clac(); sons.moteur(); afficheur.textContent = 'LOAD'; });
+    apres(2950, function () { clapet.classList.remove('ouvert'); });
+    apres(3150, function () {
       meuble.style.perspectiveOrigin = '';
       ensemble.style.transform = 'translateY(1%) rotateX(0deg) rotateY(0deg) scale(1.04)';
     });
-    apres(3500, function () {
+    apres(3800, function () {
       sons.allumage();
       afficheur.textContent = '▶ PLAY';
       meuble.classList.add('sous-tension'); document.body.classList.add('tv-on');
@@ -760,7 +764,7 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
       }
       if (!calme) { var n = $('neige'); n.style.opacity = '.9'; neige(n, 480, function () { n.style.transition = 'opacity .3s'; n.style.opacity = '0'; }); }
     });
-    apres(4000, function () {
+    apres(4300, function () {
       if (lecteur || yt) {
         ecran.classList.add('lecture');
         debutLecture = Date.now();
@@ -775,8 +779,8 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
       if (lecteur) { secours.innerHTML = 'Si la vidéo ne démarre pas, <a href="' + attr(fichier) + '">ouvrez-la ici</a>.'; secours.hidden = false; }
       else if (yt) { secours.innerHTML = 'Si la vidéo ne s’affiche pas, <a href="https://youtu.be/' + yt + '">regardez-la directement sur YouTube</a>.'; secours.hidden = false; }
     });
-    apres(4300, function () { if (tactile && (lecteur || yt)) agrandir(); });
-    apres(5600, function () { document.body.classList.remove('cinema', 'tv-on'); });
+    apres(4550, function () { if (tactile && (lecteur || yt)) agrandir(); });
+    apres(5900, function () { document.body.classList.remove('cinema', 'tv-on'); });
   });
 
   /* --- rembobiner : retour en haut, et un petit voyage vers 1996 --- */
