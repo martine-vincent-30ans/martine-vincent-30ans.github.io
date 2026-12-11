@@ -211,6 +211,12 @@ a{color:var(--or)}
 .ecran .veille span{font-size:1.3rem}
 @keyframes veille{0%,100%{opacity:.55}50%{opacity:1}}
 .ecran.allume .veille{opacity:0;animation:none}
+.ecran .apercu{position:absolute;inset:0;z-index:1;background:center/cover no-repeat;opacity:0;filter:saturate(.9) brightness(.8);transition:opacity .6s}
+.ecran .apercu.ok{opacity:.8}
+.ecran.allume .apercu{opacity:0;transition:opacity .2s}
+.ecran .apercu.ok~.veille{flex-direction:row;align-items:flex-end;justify-content:center;gap:.55rem;padding-bottom:4.5%;background:linear-gradient(to bottom,transparent 58%,rgba(5,6,10,.88))}
+.ecran .apercu.ok~.veille b{font-size:clamp(1rem,4.6vw,1.3rem);line-height:1}
+.ecran .apercu.ok~.veille span{font-size:.95rem;line-height:1.2}
 .ecran .reflet{position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.14),transparent 42%),radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.55) 100%)}
 .ecran .trame{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .5s;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px)}
 .ecran.allume .trame{opacity:1}
@@ -321,6 +327,8 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
   .afficheur{min-width:130px;height:42px;font-size:2rem}
   .bas-tele .marque{font-size:.75rem}
   .ecran .veille b{font-size:2.4rem}
+  .ecran .apercu.ok~.veille b{font-size:1.75rem}
+  .ecran .apercu.ok~.veille span{font-size:1.3rem;line-height:1.3}
   .fin .amour{font-size:3.6rem}
   .commandes{padding-top:2.4rem}
   .temps{cursor:col-resize}
@@ -457,6 +465,7 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
           <div class="cote c-avant">
             <div class="tele">
               <div class="ecran" id="ecran">
+                <div class="apercu" id="apercu" aria-hidden="true"></div>
                 <div class="veille" aria-hidden="true"><b>INSÉREZ LA CASSETTE</b><span>▼</span></div>
                 <div class="contenu" id="contenu"></div>
                 <canvas class="neige" id="neige" width="160" height="120"></canvas>
@@ -521,8 +530,8 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
 */
 const VIDEO = {
   youtube: "",
-  fichier: "",
-  affiche: ""
+  fichier: "voyage.mp4",
+  affiche: "affiche.jpg"
 };
 
 /* ✏️ MARIAGE — date et heure du mariage (heure de Paris), pour le compteur « mariés depuis » */
@@ -698,6 +707,11 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
     lecteur.controls = true; lecteur.playsInline = true; lecteur.setAttribute('playsinline', ''); lecteur.preload = 'metadata';
     if (affiche) lecteur.poster = affiche;
     lecteur.src = fichier;
+  }
+  if (affiche) {
+    var img = new Image();
+    img.onload = function () { var a = $('apercu'); a.style.backgroundImage = 'url("' + affiche + '")'; a.classList.add('ok'); };
+    img.src = affiche;
   }
   function media() { return lecteur || contenu.querySelector('iframe'); }
   function agrandir() {
