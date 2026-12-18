@@ -437,8 +437,8 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
 
     <!-- ✏️ LA LETTRE : modifiez librement chaque paragraphe (entre <p> et </p>) -->
     <p class="salut">Papa et Maman,</p>
-    <p>Trente ans de mariage. Avouez que ça passe vite&nbsp;! Pour vous le prouver, on a ressorti les vieilles cassettes VHS&nbsp;: les coupes de cheveux, les tenues, l’image qui saute… tout y est. On a aussi découvert qu’avant nous, vous aviez une vie&nbsp;: New York, Disney, l’Amérique… et visiblement beaucoup de cassettes.</p>
-    <p>Dans l’album que vous tenez entre les mains, on a rassemblé trente ans de souvenirs (on a essayé, on va dire), une page après l’autre. Mais pour ce voyage-là, il fallait des images qui bougent, des voix, des rires. Alors on en a fait un petit film, rien que pour vous. Pensez juste à rembobiner, haha.</p>
+    <p>Trente ans de mariage. Avouez que ça passe vite&nbsp;! Pour vous le prouver, on a ressorti les vieilles cassettes VHS&nbsp;: les coupes de cheveux, les tenues, l’image qui saute… tout y est. On a aussi découvert qu’avant nous, vous aviez une vie… et visiblement beaucoup de cassettes. Mais chut, on n’en dit pas plus.</p>
+    <p>Dans l’album que vous tenez entre les mains, on a rassemblé trente ans de souvenirs (on a essayé, on va dire), une page après l’autre. Mais certains souvenirs ne tiennent pas dans un album&nbsp;: il leur fallait des images qui bougent, des voix, des rires. Alors on en a fait un petit film, rien que pour vous. Vous croyez savoir ce qu’il y a dessus&nbsp;? On parie que non. Pensez juste à rembobiner, haha.</p>
     <p>Derrière les photos et les cassettes, il y a surtout vous deux. Trente ans à vous choisir, encore et encore. Vous nous avez appris ce que veut dire s’aimer longtemps, et vous nous avez donné une maison où l’on revient toujours avec bonheur.</p>
     <p>Joyeux anniversaire de mariage. On vous aime.</p>
     <!-- ✏️ Signature -->
@@ -450,9 +450,9 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
     <!-- ✏️ Petite ligne au-dessus du titre du film -->
     <p class="petit-titre">Un film souvenir</p>
     <!-- ✏️ Titre du film -->
-    <h2>Le voyage</h2>
+    <h2>Avant nous…</h2>
     <!-- ✏️ Sous-titre du film -->
-    <p class="sous-titre">New York, la Floride… 1996, une belle année.</p>
+    <p class="sous-titre">Installez-vous bien. La suite est sur la cassette.</p>
 
     <div class="meuble apparait" id="meuble">
       <div class="ensemble" id="ensemble">
@@ -523,15 +523,15 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
        youtube: "https://youtu.be/AbCdEfGhIjK",
 
    OPTION B — Fichier vidéo déposé sur GitHub à côté de cette page :
-       fichier: "voyage.mp4",
+       fichier: "film.mp4",
 
    Si vous remplissez les deux, le fichier (option B) est prioritaire.
    « affiche » (facultatif) : image affichée avant la lecture du fichier MP4.
 */
 const VIDEO = {
   youtube: "",
-  fichier: "voyage.mp4",
-  affiche: "affiche.jpg"
+  fichier: "film.mp4",
+  affiche: ""
 };
 
 /* ✏️ MARIAGE — date et heure du mariage (heure de Paris), pour le compteur « mariés depuis » */
@@ -793,7 +793,7 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
       ecran.classList.add('allume');
       if (lecteur) { var q = lecteur.play(); if (q && q.catch) q.catch(function () {}); }
       else if (yt) {
-        contenu.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Le film du voyage" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+        contenu.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Le film" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
       } else {
         contenu.innerHTML = '<div class="ecran-bleu"><span class="av">AV-1</span><p class="grand">AUCUN SIGNAL</p><p class="petit">Le film est en cours de montage.<br>Revenez très vite&nbsp;!</p><span class="bas">▶ PLAY</span></div>';
       }
@@ -818,7 +818,7 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
     apres(5900, function () { document.body.classList.remove('cinema', 'tv-on'); });
   });
 
-  /* --- rembobiner : retour en haut, et un petit voyage vers 1996 --- */
+  /* --- rembobiner : retour en haut, et un petit retour vers 1996 --- */
   var rew = $('rew');
   $('rembobiner').addEventListener('click', function () {
     if (calme) { window.scrollTo(0, 0); return; }
