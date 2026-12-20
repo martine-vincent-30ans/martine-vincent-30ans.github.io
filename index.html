@@ -175,6 +175,9 @@ a{color:var(--or)}
 @keyframes pop30{0%{transform:scale(.8);opacity:.3;filter:blur(6px)}55%{transform:scale(1.1);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
 .joyeux.surgit{animation:surgit 1.6s .35s ease-out both}
 @keyframes surgit{0%{opacity:0;transform:translateY(12px) scale(.88);letter-spacing:.35em}100%{opacity:1;transform:none;letter-spacing:normal}}
+/* le 21 décembre 2026, la suite de la page attend la célébration */
+.attente #lettre,.attente #film,.attente .fin{display:none}
+.attente .depuis{padding-bottom:calc(1rem + 42vh)}
 canvas.confettis{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 
 /* ───── La lettre ───── */
@@ -661,6 +664,7 @@ const FETE = { annee: 2026 };
     /* jour J : horloge « mise en scène » qui part de 5 s avant les 30 ans */
     var zero = moment(FETE.annee), restant = 5, ecoule = 0, visible = false, parti = false, fete = false;
     joyeux.hidden = false; joyeux.style.visibility = 'hidden';
+    document.documentElement.classList.add('attente');   /* la lettre et le film n'apparaissent qu'après la célébration */
     affiche(zero - restant * 1000);
     var deverrouille = function () { audio(); };
     ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { window.addEventListener(e, deverrouille, { once: true, passive: true }); });
@@ -688,6 +692,7 @@ const FETE = { annee: 2026 };
       carillon();
       try { if (navigator.vibrate) navigator.vibrate([70, 50, 140]); } catch (e) {}
       if (!calme) confettis(jours.getBoundingClientRect());
+      setTimeout(function () { document.documentElement.classList.remove('attente'); }, calme ? 0 : 2200);
     }
 
     function carillon() {
