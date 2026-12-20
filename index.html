@@ -165,6 +165,17 @@ a{color:var(--or)}
 .depuis .duree span{color:var(--or)}
 .depuis .heures{font-weight:500;font-size:1.35rem;letter-spacing:.14em;font-variant-numeric:tabular-nums;color:var(--or);margin:.5rem 0 0}
 .joyeux{font-family:var(--serif-titre);font-style:italic;font-size:1.6rem;color:var(--or);margin:0 0 .6rem}
+/* le 21 décembre 2026 : compte à rebours de 10 s puis célébration */
+.depuis .duree,.depuis .heures{transition:text-shadow .6s}
+.depuis.imminent .heures{text-shadow:0 0 18px rgba(217,181,106,.55)}
+.depuis .heures.tic{animation:tic .55s ease-out}
+@keyframes tic{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+.depuis.fete .duree,.depuis.fete .heures{text-shadow:0 0 30px rgba(217,181,106,.65)}
+.depuis.fete .duree{animation:pop30 1.2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop30{0%{transform:scale(.8);opacity:.3;filter:blur(6px)}55%{transform:scale(1.1);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.joyeux.surgit{animation:surgit 1.6s .35s ease-out both}
+@keyframes surgit{0%{opacity:0;transform:translateY(12px) scale(.88);letter-spacing:.35em}100%{opacity:1;transform:none;letter-spacing:normal}}
+canvas.confettis{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 
 /* ───── La lettre ───── */
 .lettre{margin:3.5rem auto 0;padding:2.4rem 1.6rem 2rem;border-radius:18px;background:linear-gradient(180deg,var(--papier),#efe5d4);color:var(--encre);box-shadow:0 40px 70px -40px rgba(0,0,0,.9)}
@@ -528,6 +539,9 @@ const VIDEO = {
 
 /* ✏️ MARIAGE — date et heure du mariage (heure de Paris), pour le compteur « mariés depuis » */
 const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
+/* ✏️ FÊTE — ce jour-là (heure de Paris), le compteur part de 10 s avant les 30 ans puis lance la célébration.
+   Pour la voir un autre jour : ajoutez ?fete à la fin de l'adresse. */
+const FETE = { annee: 2026 };
 
 /* ───────── Ne rien modifier en dessous de cette ligne ───────── */
 (function () {
@@ -616,20 +630,121 @@ const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
 
   /* --- compteur « mariés depuis » --- */
   (function () {
-    var M = MARIAGE, jours = $('depuis-jours'), heures = $('depuis-heures'), joyeux = $('joyeux');
+    var M = MARIAGE, jours = $('depuis-jours'), heures = $('depuis-heures'), joyeux = $('joyeux'), bloc = document.querySelector('.depuis');
     var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     var decalage = (M.mois >= 4 && M.mois <= 10) ? 2 : 1;   /* heure de Paris : été UTC+2, hiver UTC+1 */
     function moment(annee) { return Date.UTC(annee, M.mois - 1, M.jour, M.heure - decalage, M.minute, 0); }
     $('depuis-titre').textContent = 'Mariés depuis le ' + M.jour + ' ' + MOIS[M.mois - 1] + ' ' + M.annee;
-    function maj() {
-      var now = Date.now(), y = new Date(now).getUTCFullYear(), ans = y - M.annee;
+    function jourParis(t) {
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
+      catch (e) { var d = new Date(t); return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
+    }
+    function affiche(now) {
+      var y = new Date(now).getUTCFullYear(), ans = y - M.annee;
       if (moment(y) > now) ans -= 1;
       var s = Math.floor(Math.max(0, now - moment(M.annee + ans)) / 1000), j = Math.floor(s / 86400); s -= j * 86400;
       jours.innerHTML = ans + (ans > 1 ? ' ans' : ' an') + ' <span>·</span> ' + j + (j > 1 ? ' jours' : ' jour');
       heures.textContent = deux(Math.floor(s / 3600)) + ' : ' + deux(Math.floor(s / 60) % 60) + ' : ' + deux(s % 60);
-      var d = new Date(now); joyeux.hidden = !(d.getMonth() + 1 === M.mois && d.getDate() === M.jour);
     }
-    maj(); setInterval(maj, 1000);
+    var spectacle = /[?&]fete\b/.test(location.search) ||
+      jourParis(Date.now()) === FETE.annee + '-' + deux(M.mois) + '-' + deux(M.jour);
+
+    if (!spectacle) {
+      var maj = function () {
+        affiche(Date.now());
+        var d = new Date(); joyeux.hidden = !(d.getMonth() + 1 === M.mois && d.getDate() === M.jour);
+      };
+      maj(); setInterval(maj, 1000);
+      return;
+    }
+
+    /* jour J : horloge « mise en scène » qui part de 10 s avant les 30 ans */
+    var zero = moment(FETE.annee), restant = 10, ecoule = 0, visible = false, parti = false, fete = false;
+    joyeux.hidden = false; joyeux.style.visibility = 'hidden';
+    affiche(zero - restant * 1000);
+    var deverrouille = function () { audio(); };
+    ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { window.addEventListener(e, deverrouille, { once: true, passive: true }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].intersectionRatio >= 0.55; }, { threshold: [0, 0.55, 1] }).observe(bloc);
+    else visible = true;
+
+    setInterval(function () {
+      var pret = visible && !document.getElementById('intro') && !document.hidden;
+      if (!fete) {
+        if (!pret) return;
+        if (!parti) { parti = true; bloc.classList.add('imminent'); return; }   /* une seconde pour le découvrir */
+        restant -= 1;
+        affiche(zero - restant * 1000);
+        heures.classList.remove('tic'); void heures.offsetWidth; heures.classList.add('tic');
+        if (restant <= 3 && restant > 0) ton(1320, .08, .05, 0, 'triangle');
+        if (restant <= 0) { fete = true; celebre(); }
+      } else {
+        ecoule += 1; affiche(zero + ecoule * 1000);
+      }
+    }, 1000);
+
+    function celebre() {
+      bloc.classList.remove('imminent'); bloc.classList.add('fete');
+      joyeux.style.visibility = 'visible'; joyeux.classList.add('surgit');
+      carillon();
+      try { if (navigator.vibrate) navigator.vibrate([70, 50, 140]); } catch (e) {}
+      if (!calme) confettis(jours.getBoundingClientRect());
+    }
+
+    function carillon() {
+      var a = audio(); if (!a || a.state !== 'running') return;
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+        var t = a.currentTime + i * .13, o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.01;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.13, t + .02); g.gain.exponentialRampToValueAtTime(0.0008, t + 2.2);
+        o.connect(g); o2.connect(g); g.connect(a.destination); o.start(t); o2.start(t); o.stop(t + 2.3); o2.stop(t + 2.3);
+      });
+    }
+
+    /* pluie de confettis dorés et de perles (noces de perle) */
+    function confettis(r) {
+      var c = document.createElement('canvas'); c.className = 'confettis'; c.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(c);
+      var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, x = c.getContext('2d');
+      c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
+      var perle = document.createElement('canvas'); perle.width = perle.height = 64;
+      var px = perle.getContext('2d'), gr = px.createRadialGradient(24, 22, 2, 32, 32, 31);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#f6f1e7'); gr.addColorStop(.8, '#d9cfc0'); gr.addColorStop(1, '#a89c8a');
+      px.fillStyle = gr; px.beginPath(); px.arc(32, 32, 31, 0, 7); px.fill();
+      var ors = ['#d9b56a', '#f3dc9b', '#b8893e', '#e9cf8a', '#f4ecdd'], P = [], cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var n = W < 600 ? 125 : 150;
+      for (var i = 0; i < n; i++) {   /* gerbe depuis le compteur */
+        var ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.25, v = (W < 600 ? 7 : 9) + Math.random() * 9;
+        P.push(part(cx, cy, Math.cos(ang) * v, Math.sin(ang) * v, 0));
+      }
+      for (var k = 0; k < n * .8; k++) P.push(part(Math.random() * W, -20 - Math.random() * 40, (Math.random() - .5) * 2, 1 + Math.random() * 2, 300 + Math.random() * 2600));
+      function part(x0, y0, vx, vy, delai) {
+        var p = Math.random() < .3;
+        return { x: x0, y: y0, vx: vx, vy: vy, d: delai, perle: p, t: p ? 4 + Math.random() * 5 : 6 + Math.random() * 6,
+                 c: ors[(Math.random() * ors.length) | 0], a: Math.random() * 6.28, va: (Math.random() - .5) * .3, f: Math.random() * 6.28, vf: .1 + Math.random() * .15, s: Math.random() * 6.28 };
+      }
+      var t0 = performance.now(), prec = t0;
+      (function trame(t) {
+        var dt = Math.min(2.5, (t - prec) / 16.67); prec = t;
+        x.clearRect(0, 0, W, H);
+        var vivants = 0, age = t - t0;
+        for (var i = 0; i < P.length; i++) {
+          var p = P[i]; if (age < p.d || p.y > H + 30) { if (age < p.d) vivants++; continue; }
+          vivants++;
+          p.vx *= Math.pow(.985, dt); p.vy = p.vy * Math.pow(.985, dt) + .16 * dt;
+          if (p.vy > 3.2) p.vy = 3.2 + (p.vy - 3.2) * .9;
+          p.s += .05 * dt; p.x += (p.vx + Math.sin(p.s) * .6) * dt; p.y += p.vy * dt;
+          var fade = age > 6500 ? Math.max(0, 1 - (age - 6500) / 1500) : 1; x.globalAlpha = fade;
+          if (p.perle) x.drawImage(perle, p.x - p.t, p.y - p.t, p.t * 2, p.t * 2);
+          else {
+            p.a += p.va * dt; p.f += p.vf * dt;
+            x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.scale(1, Math.cos(p.f));
+            x.fillStyle = p.c; x.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2); x.restore();
+          }
+        }
+        x.globalAlpha = 1;
+        if (vivants && age < 8000) requestAnimationFrame(trame); else c.remove();
+      })(t0);
+    }
   })();
 
   /* --- éclairage des faces d'une cassette selon son orientation --- */
