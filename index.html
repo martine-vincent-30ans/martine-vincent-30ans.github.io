@@ -165,7 +165,7 @@ a{color:var(--or)}
 .depuis .duree span{color:var(--or)}
 .depuis .heures{font-weight:500;font-size:1.35rem;letter-spacing:.14em;font-variant-numeric:tabular-nums;color:var(--or);margin:.5rem 0 0}
 .joyeux{font-family:var(--serif-titre);font-style:italic;font-size:1.6rem;color:var(--or);margin:0 0 .6rem}
-/* le 21 décembre 2026 : compte à rebours de 10 s puis célébration */
+/* le 21 décembre 2026 : compte à rebours de 5 s puis célébration */
 .depuis .duree,.depuis .heures{transition:text-shadow .6s}
 .depuis.imminent .heures{text-shadow:0 0 18px rgba(217,181,106,.55)}
 .depuis .heures.tic{animation:tic .55s ease-out}
@@ -539,7 +539,7 @@ const VIDEO = {
 
 /* ✏️ MARIAGE — date et heure du mariage (heure de Paris), pour le compteur « mariés depuis » */
 const MARIAGE = { annee: 1996, mois: 12, jour: 21, heure: 12, minute: 0 };
-/* ✏️ FÊTE — ce jour-là (heure de Paris), le compteur part de 10 s avant les 30 ans puis lance la célébration.
+/* ✏️ FÊTE — ce jour-là (heure de Paris), le compteur part de 5 s avant les 30 ans puis lance la célébration.
    Pour la voir un autre jour : ajoutez ?fete à la fin de l'adresse. */
 const FETE = { annee: 2026 };
 
@@ -658,8 +658,8 @@ const FETE = { annee: 2026 };
       return;
     }
 
-    /* jour J : horloge « mise en scène » qui part de 10 s avant les 30 ans */
-    var zero = moment(FETE.annee), restant = 10, ecoule = 0, visible = false, parti = false, fete = false;
+    /* jour J : horloge « mise en scène » qui part de 5 s avant les 30 ans */
+    var zero = moment(FETE.annee), restant = 5, ecoule = 0, visible = false, parti = false, fete = false;
     joyeux.hidden = false; joyeux.style.visibility = 'hidden';
     affiche(zero - restant * 1000);
     var deverrouille = function () { audio(); };
