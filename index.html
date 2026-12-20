@@ -176,11 +176,43 @@ a{color:var(--or)}
 .joyeux.surgit{animation:surgit 1.6s .35s ease-out both}
 @keyframes surgit{0%{opacity:0;transform:translateY(12px) scale(.88);letter-spacing:.35em}100%{opacity:1;transform:none;letter-spacing:normal}}
 /* le 21 décembre 2026, la suite de la page attend la célébration */
-.attente #lettre,.attente #film,.attente .fin{display:none}
+.attente #scene-lettre,.attente #film,.attente .fin{display:none}
 .attente .depuis{padding-bottom:calc(1rem + 42vh)}
 canvas.confettis{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 
 /* ───── La lettre ───── */
+.scene-lettre{position:relative;margin:3.5rem auto 0}
+.scene-lettre>.lettre{position:relative;z-index:2;margin:0 auto}
+/* --- l'enveloppe : visible seulement tant que la lettre n'est pas sortie --- */
+.env{display:none;position:absolute;left:0;width:100%;pointer-events:none}
+.scene-lettre.fermee .env{display:block;animation:envArrive .9s ease-out both}
+.scene-lettre.fermee>.lettre{animation:fondu .9s ease-out both}
+@keyframes fondu{from{opacity:0}}
+@keyframes envArrive{from{opacity:0;transform:translateY(24px)}}
+.env-dos{top:var(--T);height:var(--He);z-index:1;border-radius:12px;background:linear-gradient(180deg,#d9ccb6,#e6dbc8 60%);box-shadow:inset 0 10px 30px rgba(60,40,20,.25)}
+.env-face{top:var(--T);height:var(--He);z-index:3;border-radius:0 0 12px 12px;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);
+  background:linear-gradient(155deg,rgba(255,255,255,.35),transparent 40%),linear-gradient(180deg,#efe6d5,#e6dac5);filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.env-face span{position:absolute;left:0;right:0;bottom:15%;text-align:center;font-family:var(--serif-titre);font-style:italic;font-size:calc(var(--He) * .115);color:var(--encre-douce)}
+.env-rabat{top:var(--T);height:calc(var(--He) * .58);z-index:4;transform-origin:50% 0;transform:perspective(1100px) rotateX(0deg);
+  transition:transform .8s cubic-bezier(.45,.05,.3,1),z-index 0s .38s,filter .8s;filter:drop-shadow(0 6px 6px rgba(60,40,20,.28))}
+.env-rabat::before,.env-rabat::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%)}
+.env-rabat::before{background:linear-gradient(180deg,#d8bd86,#b8964f)}
+.env-rabat::after{clip-path:polygon(2px 0,calc(100% - 2px) 0,50% calc(100% - 3px));background:linear-gradient(180deg,#f7f0e3,#ebe0cc)}
+.env-cachet{top:calc(var(--T) + var(--He) * .58 - var(--He) * .13);left:50%;width:calc(var(--He) * .2);height:calc(var(--He) * .2);margin-left:calc(var(--He) * -.1);z-index:5;
+  display:none;border-radius:50% 47% 52% 49%;background:radial-gradient(circle at 35% 30%,#c0504a,#8b2629 55%,#5e1619);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.18);
+  color:#ecd28f;font-family:'Segoe UI Symbol','Apple Symbols',sans-serif;font-variant-emoji:text;font-size:calc(var(--He) * .1);line-height:calc(var(--He) * .2);text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.scene-lettre.fermee .env-cachet{display:block}
+/* étapes */
+.scene-lettre.fermee>.lettre{transform-origin:50% 0;transform:translateY(var(--y0)) scale(.88);clip-path:inset(0 0 var(--cb) 0 round 14px)}
+.scene-lettre.fermee>.lettre p{opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
+.scene-lettre.casse .env-cachet{animation:casse .55s ease-in forwards}
+@keyframes casse{30%{transform:scale(1.18) rotate(-8deg)}100%{transform:scale(.2) rotate(25deg);opacity:0}}
+.scene-lettre.rabat .env-rabat{transform:perspective(1100px) rotateX(180deg);z-index:0;filter:brightness(.88) drop-shadow(0 0 0 transparent)}
+.scene-lettre.sort>.lettre{transform:translateY(var(--y1)) scale(.88);transition:transform 1s cubic-bezier(.3,.6,.2,1)}
+.scene-lettre.deplie>.lettre{transform:none;clip-path:inset(0 0 0 0 round 18px);transition:transform 1s ease,clip-path 1.3s cubic-bezier(.55,.05,.25,1)}
+.scene-lettre.deplie>.lettre p{opacity:1;transform:none}
+.scene-lettre.deplie .env{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .9s ease}
+.scene-lettre.deplie .env-rabat{transform:perspective(1100px) rotateX(180deg) translateY(-40px)}
 .lettre{margin:3.5rem auto 0;padding:2.4rem 1.6rem 2rem;border-radius:18px;background:linear-gradient(180deg,var(--papier),#efe5d4);color:var(--encre);box-shadow:0 40px 70px -40px rgba(0,0,0,.9)}
 .lettre .petit-titre{color:var(--or-fonce);font-family:var(--sans);margin:0;line-height:1.6}
 .lettre h2{font-family:var(--serif-titre);font-style:italic;font-weight:400;font-size:2.6rem;line-height:1.05;margin:.4rem 0 1.2rem}
@@ -328,6 +360,7 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
   .depuis .duree{font-size:4.6rem}
   .depuis .heures{font-size:1.7rem}
   .lettre{max-width:46rem;padding:4rem 4.5rem 3.4rem;margin-top:5rem}
+  .scene-lettre{max-width:46rem;margin-top:5rem}
   .lettre h2{font-size:3.4rem}
   .lettre p{font-size:1.15rem}
   .film{padding-top:7rem}
@@ -439,7 +472,9 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
   </section>
 
   <!-- ═══════════════ LETTRE ═══════════════ -->
-  <section id="lettre" class="lettre apparait">
+  <div class="scene-lettre" id="scene-lettre">
+    <div class="env env-dos" aria-hidden="true"></div>
+  <section id="lettre" class="lettre">
     <!-- ✏️ Titre de la lettre -->
     <h2>Papa et Maman,</h2>
 
@@ -456,6 +491,10 @@ body.cinema.tv-on #cinema{animation:lueur-tv 2.6s ease-in-out infinite}
     <!-- ✏️ Signature -->
     <p class="signature">Doryan, Hugo et Sharmini</p>
   </section>
+    <div class="env env-face" aria-hidden="true"><span>Pour Papa &amp; Maman</span></div>
+    <div class="env env-rabat" aria-hidden="true"></div>
+    <div class="env env-cachet" aria-hidden="true">♥&#65038;</div>
+  </div>
 
   <!-- ═══════════════ FILM ═══════════════ -->
   <section id="film" class="film">
@@ -692,7 +731,7 @@ const FETE = { annee: 2026 };
       carillon();
       try { if (navigator.vibrate) navigator.vibrate([70, 50, 140]); } catch (e) {}
       if (!calme) confettis(jours.getBoundingClientRect());
-      setTimeout(function () { document.documentElement.classList.remove('attente'); }, calme ? 0 : 2200);
+      setTimeout(function () { document.documentElement.classList.remove('attente'); window.reveleA = Date.now(); if (window.mesureEnveloppe) window.mesureEnveloppe(); }, calme ? 0 : 2200);
     }
 
     function carillon() {
@@ -750,6 +789,42 @@ const FETE = { annee: 2026 };
         if (vivants && age < 8000) requestAnimationFrame(trame); else c.remove();
       })(t0);
     }
+  })();
+
+  /* --- la lettre sort de son enveloppe --- */
+  (function () {
+    var scene = $('scene-lettre'), carte = $('lettre'), dos = scene.querySelector('.env-dos');
+    if (calme || !('IntersectionObserver' in window) || !window.CSS || !CSS.supports('clip-path', 'inset(0 0 0 0 round 4px)')) return;
+    var ouverte = false;
+    function mesure() {
+      var W = carte.offsetWidth, H = carte.offsetHeight; if (!W) return;
+      var He = Math.round(Math.min(W * .62, 470)), T = Math.round(He * .6);
+      scene.style.setProperty('--He', He + 'px'); scene.style.setProperty('--T', T + 'px');
+      scene.style.setProperty('--y0', (T + 14) + 'px');
+      scene.style.setProperty('--y1', Math.round(T + 14 - He * .64) + 'px');
+      scene.style.setProperty('--cb', Math.max(0, H - (He - 28)) + 'px');
+    }
+    var ps = carte.querySelectorAll('p');
+    for (var i = 0; i < ps.length; i++) ps[i].style.transitionDelay = (0.35 + i * 0.22).toFixed(2) + 's';
+    scene.classList.add('fermee'); mesure(); window.mesureEnveloppe = function () { if (!ouverte) mesure(); };
+    window.addEventListener('resize', function () { if (!ouverte) mesure(); });
+    function ouvre() {
+      if (ouverte) return; ouverte = true; mesure();
+      scene.classList.add('casse');
+      setTimeout(function () { scene.classList.add('rabat'); try { souffle(.35, 1800, .05, 'highpass'); } catch (e) {} }, 520);
+      setTimeout(function () { scene.classList.add('sort'); try { souffle(.6, 900, .04, 'bandpass'); } catch (e) {} }, 1450);
+      setTimeout(function () { scene.classList.add('deplie'); }, 2750);
+      setTimeout(function () {
+        scene.classList.remove('fermee', 'casse', 'rabat', 'sort', 'deplie');
+        for (var i = 0; i < ps.length; i++) ps[i].style.transitionDelay = '';
+      }, 5000);
+    }
+    new IntersectionObserver(function (e) {
+      if (e[0].intersectionRatio >= 0.6 && !document.documentElement.classList.contains('attente')) {
+        var depuis = Date.now() - (window.reveleA || 0);   /* juste après la célébration : on laisse les confettis retomber */
+        setTimeout(ouvre, Math.max(1100, 3000 - depuis));
+      }
+    }, { threshold: [0, 0.6, 1] }).observe(dos);
   })();
 
   /* --- éclairage des faces d'une cassette selon son orientation --- */
