@@ -688,12 +688,16 @@ const FETE = { annee: 2026 };
       jours.innerHTML = ans + (ans > 1 ? ' ans' : ' an') + ' <span>·</span> ' + j + (j > 1 ? ' jours' : ' jour');
       heures.textContent = deux(Math.floor(s / 3600)) + ' : ' + deux(Math.floor(s / 60) % 60) + ' : ' + deux(s % 60);
     }
+    /* test : ?jour=2027-01-15 fait comme si on était ce jour-là (à l'heure actuelle) */
+    var ecart = 0, mj = /[?&]jour=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+    if (mj) { var n = new Date(); ecart = new Date(+mj[1], +mj[2] - 1, +mj[3], n.getHours(), n.getMinutes(), n.getSeconds()).getTime() - n.getTime(); }
+    function maintenant() { return Date.now() + ecart; }
     var spectacle = /[?&]fete\b/.test(location.search) ||
-      jourParis(Date.now()) === FETE.annee + '-' + deux(M.mois) + '-' + deux(M.jour);
+      jourParis(maintenant()) === FETE.annee + '-' + deux(M.mois) + '-' + deux(M.jour);
 
     if (!spectacle) {
       var maj = function () {
-        affiche(Date.now());
+        affiche(maintenant());
       };
       joyeux.hidden = false;   /* le site fête les 30 ans : le message reste affiché */
       maj(); setInterval(maj, 1000);
