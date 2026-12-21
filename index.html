@@ -694,8 +694,8 @@ const FETE = { annee: 2026 };
     if (!spectacle) {
       var maj = function () {
         affiche(Date.now());
-        var d = new Date(); joyeux.hidden = !(d.getMonth() + 1 === M.mois && d.getDate() === M.jour);
       };
+      joyeux.hidden = false;   /* le site fête les 30 ans : le message reste affiché */
       maj(); setInterval(maj, 1000);
       return;
     }
